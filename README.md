@@ -401,6 +401,12 @@ and `UIDVALIDITY` values for one folder.
 `email_get_message` includes a zero-based `attachmentIndex` for every attachment. Pass the folder, IMAP UID,
 and index to `email_get_message_attachment` to retrieve its raw bytes as `contentBase64`.
 
+Until streaming is implemented, IMAP literal payloads are capped at 12 MiB per command and inline
+MCP attachment responses are capped at 4 MiB of decoded bytes. Oversized responses fail explicitly.
+Permanent deletion requires UIDPLUS; servers without it are rejected before setting deletion flags.
+Only IMAP messages marked as drafts can be sent. If SMTP delivery is reported as unknown, verify
+whether delivery occurred before retrying. Durable send deduplication is not implemented yet.
+
 IMAP configuration is required for every account. SMTP is optional; accounts without it can read,
 search, draft, and manage mail but cannot use `email_send_draft`. `email_list_accounts` reports
 `capabilities.canSend` so MCP clients can determine whether sending is available before attempting it.

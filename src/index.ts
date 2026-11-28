@@ -1350,7 +1350,7 @@ export class MyMCP extends McpAgent<MailEnv> {
 			["email_send_draft"],
 			{
 				description:
-					"Send an existing draft email using SMTP with its saved From address as the SMTP sender; the address must still be configured on the account. Returns the From address, accepted/rejected recipients, message ID when available, and sent-copy/draft-cleanup status. Changing defaultFrom does not change existing drafts; use email_update_message_draft with from first when needed. Requires draft folder and draft IMAP UID returned by email_create_message_draft, email_create_forward_draft, or email_update_message_draft. Side effects: sends the message, appends a copy to the IMAP Sent folder when possible, and deletes the draft after SMTP accepts it. Do not use to compose or edit a draft.",
+					"Send an existing draft email using SMTP with its saved From address as the SMTP sender; the address must still be configured on the account. Returns the From address, accepted/rejected recipients, message ID when available, and sent-copy/draft-cleanup status. Changing defaultFrom does not change existing drafts; use email_update_message_draft with from first when needed. Requires draft folder and draft IMAP UID returned by email_create_message_draft, email_create_forward_draft, or email_update_message_draft. Side effects: sends the message, appends a copy to the IMAP Sent folder when possible, and deletes the draft after SMTP accepts it. Do not use to compose or edit a draft. If delivery status is unknown, do not retry automatically; verify whether the original message was sent first. If draftDeleted is false after acceptance, do not send it again.",
 				inputSchema: {
 					...accountSelector,
 					folder: z

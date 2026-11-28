@@ -6,6 +6,7 @@ import type { MailAccount } from "./types";
 import { NativeImapSession } from "./native-imap";
 import { buildDraftMessage, NativeSmtpSession, type DraftInput } from "./native-smtp";
 import { configuredSender, isAccountAddress } from "./sender";
+import { assertDraft, assertMcpAttachmentSize } from "./safety";
 
 interface CreateDraftInput extends Omit<DraftInput, "to" | "subject"> {
 	accountId?: string;
@@ -303,6 +304,7 @@ export class MailService {
 				throw new Error(
 					`Attachment index ${attachmentIndex} was not found on message UID ${uid}`,
 				);
+			assertMcpAttachmentSize(attachment.content.byteLength);
 			return {
 				accountId: account.id,
 				folder,
@@ -518,6 +520,7 @@ export class MailService {
 				`SMTP is not configured for account ${account.name}; sending email is unavailable`,
 			);
 		const draft = await this.withImap(accountId, (session) => session.getMessage(folder, uid));
+		assertDraft(draft.flags);
 		const result = await new NativeSmtpSession(account).sendRaw(draft.source);
 		let sentSaved = true;
 		let sentLocation: { folder: string; uid: number } | undefined;
